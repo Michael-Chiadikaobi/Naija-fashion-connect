@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Vendors - Naija Fashion Connect</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+  <h1>All Vendors</h1>
+
+  <div id="vendors-container"></div>
+
+  <script>
+    fetch("/api/vendors")
+      .then(res => res.json())
+      .then(data => {
+        const container = document.getElementById("vendors-container");
+
+        data.forEach(vendor => {
+          const div = document.createElement("div");
+          div.classList.add("vendor-card");
+
+          div.innerHTML = `
+            <h3>${vendor.shopName}</h3>
+            <p>Email: ${vendor.email}</p>
+            <p>Phone: ${vendor.phone}</p>
+            <p>Location: ${vendor.location}</p>
+          `;
+
+          container.appendChild(div);
+        });
+      });
+  </script>
+
+</body>
+</html>

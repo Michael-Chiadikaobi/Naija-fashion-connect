@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+
+<html>
+  
+<head>
+  <title>Products</title>
+</head>
+<body>
+
+<h1>All Products</h1>
+
+<div id="products"></div>
+
+<script>
+fetch("/api/products")
+  .then(res => res.json())
+  .then(products => {
+    console.log("Products:", products); // DEBUG
+
+    const container = document.getElementById("products");
+    container.innerHTML = "";
+
+    products.forEach(product => {
+      container.innerHTML += `
+        <div>
+          <h2>${product.name}</h2>
+          <p>₦${product.price}</p>
+          <button onclick="addToCart('Test Shirt', 5000)">Buy Now</button>
+        </div>
+      `;
+    });
+  })
+  .catch(err => console.log("ERROR:", err));
+
+  window.addToCart = function(name, price) {
+  let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+  cart.push({ name, price });
+
+  localStorage.setItem("cart", JSON.stringify(cart));
+
+  console.log("Cart saved:", cart);
+};
+</script>
+
+</body>
+</html>

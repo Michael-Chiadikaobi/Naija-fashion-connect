@@ -1,0 +1,92 @@
+<nav>
+  <a href="/">Home</a>
+  <a href="/products">Products</a>
+  <a href="/admin/orders">Orders</a>
+</nav>
+
+<h1>All Orders</h1>
+
+<div id="orders"></div>
+
+<script>
+function markDelivered(orderId) {
+  fetch("/orders/" + orderId + "/deliver", {
+    method: "PUT"
+  })
+    .then(res => res.text())
+    .then(data => {
+      alert(data);
+      location.reload();
+    })
+    .catch(err => console.log(err));
+}
+
+fetch("/api/orders")
+  .then(res => res.json())
+  .then(orders => {
+    const container = document.getElementById("orders");
+
+    if (orders.length === 0) {
+      container.innerHTML = "<p>No orders yet</p>";
+      return;
+    }
+
+    orders.forEach(order => {
+      container.innerHTML += `
+        <div style="border:1px solid #333; padding:15px; margin:15px; border-radius:10px;">
+          <h3>Customer: ${order.customerName}</h3>
+          <p>📞 ${order.customerPhone}</p>
+          <p>📍 ${order.customerAddress}</p>
+          <p><strong>Vendor:</strong> ${order.vendor}</p>
+          <input type="text" id="vendor-${order._id}" placeholder="Enter vendor name">
+
+<button onclick="assignVendor('${order._id}')">
+  Assign Vendor
+</button>
+
+          <hr>
+
+          <h4>Items:</h4>
+          ${order.items.map(item => `
+            <p>${item.name} - ₦${item.price}</p>
+          `).join("")}
+
+          <hr>
+
+          <p><strong>Total:</strong> ₦${order.totalPrice}</p>
+          <p><strong>Status:</strong> ${order.status}</p>
+
+          <button onclick="markDelivered('${order._id}')">
+            Mark as Delivered
+          </button>
+
+          <small>${new Date(order.createdAt).toLocaleString()}</small>
+        </div>
+      `;
+    });
+  })
+  .catch(err => console.log(err));
+
+  function assignVendor(orderId) {
+  const vendorName = document.getElementById(`vendor-${orderId}`).value;
+
+  if (!vendorName) {
+    alert("Enter vendor name");
+    return;
+  }
+
+  fetch(`/orders/${orderId}/assign`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ vendor: vendorName })
+  })
+  .then(res => res.text())
+  .then(data => {
+    alert(data);
+    location.reload();
+  })
+  .catch(err => console.log(err));
+}
+</script>

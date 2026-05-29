@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>Naija Fashion Connect</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+
+  <body>
+
+<header>
+  <h1>Naija Fashion Connect</h1>
+  <nav>
+    <a href="/">Home</a>
+    <a href="/products">Shop</a>
+    <a href="/admin/orders">Orders</a>
+    <a href="/add-product">Sell</a>
+    <a href="/cart">Cart</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <h2>Discover Fashion Made in Nigeria</h2>
+  <p>Shop from trusted designers in Abia State</p>
+</section>
+
+<div class="categories">
+  <button>All</button>
+  <button>Men</button>
+  <button>Women</button>
+  <button>Native Wear</button>
+</div>
+
+<div class="search-bar">
+  <input type="text" id="searchInput" placeholder="Search for clothes..." />
+</div>
+
+<h2 style="margin-left: 20px;">Featured Products</h2>
+
+<div id="products"></div>
+
+<script>
+  fetch("/api/products")
+    .then(res => res.json())
+    .then(products => {
+      const container = document.getElementById("products");
+
+      container.innerHTML = "";
+
+      products.forEach(product => {
+        container.innerHTML += `
+          <div class="product-card">
+            <img src="${product.image || 'https://via.placeholder.com/200'}" />
+            <h3>${product.name}</h3>
+            <p class="price">₦${product.price}</p>
+            <p class="vendor">${product.vendor}</p>
+            <button onclick="addToCart('${product._id}', '${product.name}', ${product.price})">
+              Buy Now
+            </button>
+          </div>
+        `;
+      });
+    });
+
+  let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+  function addToCart(id, name, price) {
+    cart.push({ id, name, price });
+    localStorage.setItem("cart", JSON.stringify(cart));
+    alert(name + " added to cart!");
+  }
+
+  document.getElementById("searchInput").addEventListener("input", function(e) {
+  const searchValue = e.target.value.toLowerCase();
+  const cards = document.querySelectorAll(".product-card");
+
+  cards.forEach(card => {
+    const name = card.querySelector("h3").innerText.toLowerCase();
+
+    if (name.includes(searchValue)) {
+      card.style.display = "block";
+    } else {
+      card.style.display = "none";
+    }
+  });
+});
+</script>
+
+</body>
+
+<section class="trust">
+  <h2>Why Shop With Us?</h2>
+  <p>✔ Verified Vendors</p>
+  <p>✔ Fast Delivery</p>
+  <p>✔ Quality Nigerian Fashion</p>
+</section>
+</html>
